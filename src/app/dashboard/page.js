@@ -1,0 +1,18 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+
+// Force client-side rendering to avoid SSR issues with auth
+const DashboardContent = dynamic(() => import('./DashboardContent'), {
+  ssr: false,
+  loading: () => (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+    </div>
+  ),
+});
+
+export default function DashboardPage() {
+  return <DashboardContent />;
+}
+

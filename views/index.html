@@ -1,0 +1,275 @@
+<!--views/index.html-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyAgenda - Sistema de Agendamento de Salas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Carregando...</p>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+            </div>
+            <form id="loginForm" class="form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+            </form>
+            <div class="login-help">
+                <h3>Credenciais de Teste:</h3>
+                <div class="test-credentials">
+                    <div class="credential-item">
+                        <strong>Administrador:</strong><br>
+                        Email: admin@easyagenda.com<br>
+                        Senha: 123456
+                    </div>
+                    <div class="credential-item">
+                        <strong>Usuário:</strong><br>
+                        Email: joao@empresa.com<br>
+                        Senha: 123456
+                    </div>
+                    <div class="credential-item">
+                        <strong>Manutenção:</strong><br>
+                        Email: manutencao@empresa.com<br>
+                        Senha: 123456
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>EasyAgenda</span>
+                </div>
+                <nav class="nav">
+                    <button class="nav-item active" data-page="dashboard">
+                        <i class="fas fa-home"></i> Dashboard
+                    </button>
+                    <button class="nav-item" data-page="bookings">
+                        <i class="fas fa-calendar-check"></i> Agendamentos
+                    </button>
+                    <button class="nav-item" data-page="rooms">
+                        <i class="fas fa-door-open"></i> Salas
+                    </button>
+                </nav>
+                <div class="user-menu">
+                    <div class="user-info">
+                        <span id="userName">Usuário</span>
+                        <span id="userRole" class="user-role">user</span>
+                    </div>
+                    <button id="logoutBtn" class="btn btn-outline">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active">
+                <div class="page-header">
+                    <h1><i class="fas fa-home"></i> Dashboard</h1>
+                    <p>Visão geral do sistema de agendamento</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalBookings">0</h3>
+                            <p>Agendamentos Hoje</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalRooms">0</h3>
+                            <p>Salas Disponíveis</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="upcomingBookings">0</h3>
+                            <p>Próximos Agendamentos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-calendar-alt"></i> Agendamentos de Hoje</h2>
+                        </div>
+                        <div class="card-content">
+                            <div id="todayBookings" class="bookings-list">
+                                <!-- Bookings will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings Page -->
+            <div id="bookingsPage" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-calendar-check"></i> Agendamentos</h1>
+                    <button id="newBookingBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Novo Agendamento
+                    </button>
+                </div>
+                
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="startDateFilter">Data Início:</label>
+                        <input type="date" id="startDateFilter">
+                    </div>
+                    <div class="filter-group">
+                        <label for="endDateFilter">Data Fim:</label>
+                        <input type="date" id="endDateFilter">
+                    </div>
+                    <button id="applyFilters" class="btn btn-outline">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                    <button id="clearFilters" class="btn btn-outline">
+                        <i class="fas fa-times"></i> Limpar
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-content">
+                        <div id="bookingsList" class="bookings-list">
+                            <!-- Bookings will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rooms Page -->
+            <div id="roomsPage" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-door-open"></i> Salas</h1>
+                    <button id="newRoomBtn" class="btn btn-primary" style="display: none;">
+                        <i class="fas fa-plus"></i> Nova Sala
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-content">
+                        <div id="roomsList" class="rooms-grid">
+                            <!-- Rooms will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="bookingModalTitle"><i class="fas fa-calendar-plus"></i> Novo Agendamento</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="bookingForm" class="form">
+                <input type="hidden" id="bookingId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingTitle">Título *</label>
+                        <input type="text" id="bookingTitle" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingRoom">Sala *</label>
+                        <select id="bookingRoom" name="roomId" required>
+                            <option value="">Selecione uma sala</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingStartTime">Data/Hora Início *</label>
+                        <input type="datetime-local" id="bookingStartTime" name="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingEndTime">Data/Hora Fim *</label>
+                        <input type="datetime-local" id="bookingEndTime" name="endTime" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingAttendees">Participantes</label>
+                        <input type="number" id="bookingAttendees" name="attendees" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingStatus">Status</label>
+                        <select id="bookingStatus" name="status">
+                            <option value="confirmed">Confirmado</option>
+                            <option value="pending">Pendente</option>
+                            <option value="cancelled">Cancelado</option>
+                            <option value="completed">Concluído</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="bookingDescription">Descrição</label>
+                    <textarea id="bookingDescription" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="bookingNotes">Observações</label>
+                    <textarea id="bookingNotes" name="notes" rows="2"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline modal-close">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
+
